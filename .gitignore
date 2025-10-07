@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+*.pid
+
+# Virtual env
+.venv/
+venv/
+
+# Build
+build/
+dist/
+*.spec
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.vscode/
+
+# PyInstaller temp
+*.manifest
+*.dll
