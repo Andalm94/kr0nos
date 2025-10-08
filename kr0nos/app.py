@@ -105,9 +105,6 @@ def banner():
     print("Commands:")
     print("add [desc] [crit]---------> Add a new task")
     print("del [id] -----------------> Delete a task")
-    print("reset --------------------> Reset database")
-    print("set_path [ruta] ----------> Move database")
-    print("exit ---------------------> Exit")
     print("==============================================\n")
 
 
@@ -191,7 +188,7 @@ def main():
             except Exception as e:
                 print("Error showing database path:", e)
 
-        elif cmd[0].lower() == "exit":
+        elif cmd[0].lower() == "q":
             break
 
         else:
