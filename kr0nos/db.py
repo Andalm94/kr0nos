@@ -1,3 +1,5 @@
+import shutil
+import math
 import sqlite3, datetime
 from pathlib import Path
 
@@ -12,33 +14,54 @@ CREATE TABLE IF NOT EXISTS tasks(
 );
 """
 
+def get_db_path():
+    appdata = Path.home() / ".kr0nos"
+    db_path = appdata / "tasks.db"
+    if not db_path.exists():
+        appdata.mkdir(exist_ok=True)
+        src = Path(getattr(sys, '_MEIPASS', Path(__file__).parent)) / "assets" / "tasks.db"
+        shutil.copy(src, db_path)
+    return db_path
+
 def connect():
-    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
-    con = sqlite3.connect(DB_PATH)
-    con.row_factory = sqlite3.Row
-    con.execute(SCHEMA)
-    con.commit()
-    return con
+    return sqlite3.connect(get_db_path())
 
 def add_task(con, desc, crit):
+    if len(desc) > 26:
+        desc = desc[:26]
+
+    # intentar castear a entero
+    try:
+        crit = float(crit)
+        crit = math.floor(crit)
+        crit = int(crit)
+    except Exception:
+        print("Invalid Criticity value. It must be an integer between 1 and 10.")
+        return  # abortar sin insertar
+
+    # normalizar límites
+    if crit < 1:
+        crit = 1
+    elif crit > 10:
+        crit = 10
+
     now = datetime.datetime.now().strftime("%d/%m/%Y")
     con.execute(
         "INSERT INTO tasks(description, created_at, criticity) VALUES(?,?,?)",
-        (desc, now, crit)
+        (desc, now, int(crit))
     )
     con.commit()
 
 def list_tasks(con):
-    return con.execute(
-        "SELECT * FROM tasks ORDER BY criticity DESC, id ASC"
-    ).fetchall()
+    con.row_factory = sqlite3.Row
+    cur = con.cursor()
+    cur.execute("SELECT id, description, created_at, criticity FROM tasks ORDER BY criticity DESC, id ASC;")
+    return cur.fetchall()
 
-def update_task(con, task_id, column, new_value):
-    if column not in ["description", "criticity"]:
-        raise ValueError("Columna inválida")
-    con.execute(f"UPDATE tasks SET {column}=? WHERE id=?", (new_value, task_id))
-    con.commit()
 
-def delete_task(con, task_id):
-    con.execute("DELETE FROM tasks WHERE id=?", (task_id,))
+
+def delete_tasks(con, task_ids):
+    placeholders = ",".join("?" * len(task_ids))
+    query = f"DELETE FROM tasks WHERE id IN ({placeholders})"
+    con.execute(query, task_ids)
     con.commit()
