@@ -10,7 +10,7 @@ CONFIG_PATH = Path.home() / ".kr0nos" / "config.json"
 
 
 def get_db_path():
-    """Devuelve la ruta actual de la base de datos según config.json o default."""
+    """Returns the current database path from config.json or default."""
     if CONFIG_PATH.exists():
         with open(CONFIG_PATH, "r") as f:
             cfg = json.load(f)
@@ -21,31 +21,31 @@ def get_db_path():
 
 
 def set_db_path(new_path: Path):
-    """Actualiza el archivo de configuración con la nueva ruta."""
+    """Updates the configuration file with the new path."""
     CONFIG_PATH.parent.mkdir(exist_ok=True)
     with open(CONFIG_PATH, "w") as f:
         json.dump({"db_path": str(new_path)}, f)
 
 
 def connect():
-    """Conecta usando la ruta actual de config.json."""
+    """Connects using the current path from config.json."""
     db_path = get_db_path()
     db_path.parent.mkdir(exist_ok=True)
     con = sqlite3.connect(db_path)
     con.row_factory = sqlite3.Row
     return con
 
-
+# If there is no DB, create it.
+# If there is no table, create it.
 def ensure_db(first_run: bool = False):
-    """Crea la base de datos y las tablas si no existe o está incompleta.
-    Si first_run=True, agrega las tareas de ejemplo iniciales.
+    """Creates the database and tables if missing or incomplete.
+    If first_run=True, adds initial example tasks.
     """
     db_path = get_db_path()
     db_path.parent.mkdir(exist_ok=True)
     con = sqlite3.connect(db_path)
     cur = con.cursor()
 
-    # verificar si existe la tabla 'tasks'
     cur.execute("""
         SELECT name FROM sqlite_master WHERE type='table' AND name='tasks';
     """)

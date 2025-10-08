@@ -30,16 +30,16 @@ def add_task(con, desc, crit):
     if len(desc) > 26:
         desc = desc[:26]
 
-    # intentar castear a entero
+    # Validate and sanitize criticity input
     try:
         crit = float(crit)
         crit = math.floor(crit)
         crit = int(crit)
     except Exception:
         print("Invalid Criticity value. It must be an integer between 1 and 10.")
-        return  # abortar sin insertar
+        return
 
-    # normalizar límites
+    # Normalize criticity to be within 1-10
     if crit < 1:
         crit = 1
     elif crit > 10:
@@ -57,7 +57,6 @@ def list_tasks(con):
     cur = con.cursor()
     cur.execute("SELECT id, description, created_at, criticity FROM tasks ORDER BY criticity DESC, id ASC;")
     return cur.fetchall()
-
 
 
 def delete_tasks(con, task_ids):
