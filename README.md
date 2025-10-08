@@ -34,6 +34,6 @@ C:\Users\<user>\.kr0nos\tasks.db
 ## ⬇️ Download
 
 You can download the latest stable version of **Kr0nos** here:
-➡️ [**Download Kr0nos v1.0.0 (.exe)**](https://github.com/<your-user>/kr0nos/releases/latest/download/kr0nos.exe)
+➡️ [**Download Kr0nos v1.0.0 (.exe)**](https://github.com/andalm94/kr0nos/releases/latest/download/kr0nos.exe)
 Once downloaded, simply double-click `kr0nos.exe` or run it from your terminal.
 
